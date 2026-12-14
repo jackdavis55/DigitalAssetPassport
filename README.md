@@ -8,6 +8,10 @@ Follow [LOGIN.md](LOGIN.md) for demo accounts, startup and sign-in. The developm
 
 The deterministic seed creates 16 FOAK components, five FOAK parent modules, and four separate NOAK components. Initial FOAK mandatory evidence is 80/102 accepted. The demo reference date is 2032-06-15 UTC. Seed reruns add missing fixtures, including the three [generated asset covers](prisma/art/README.md), and generally retain mutable demo records.
 
+### Public demo
+
+Set `PUBLIC_DEMO=true` before building and running the app to enable **Try the demo** on the landing page and on passport sign-in links. Use a dedicated database seeded with the fictional North Gare fixtures and set a deployment-specific `AUTH_SECRET`. Guests receive a read-only session scoped to the North Gare demo projects and can browse passports, timelines and existing records without an account. Seeded file downloads and gallery images require the deployed app to have access to the seeded evidence objects.
+
 ## Checks
 
 ```sh
@@ -38,7 +42,7 @@ Extract the object archive into a separate directory and point a separate app in
 
 ## Implementation decisions and remaining scope
 
-- Phase 1 uses Prisma 6 and Auth.js credentials for local accounts. The demo provider is disabled in production mode. Customer OIDC, S3-compatible storage, antivirus quarantine and protected audit storage require further implementation.
+- Phase 1 uses Prisma 6 and Auth.js credentials for local accounts. Password sign-in for seeded accounts is disabled in production mode. Customer OIDC, S3-compatible storage, antivirus quarantine and protected audit storage require further implementation.
 - Phases 2–3 include the visual cover, scoped register, QR, evidence review and provenance. Versioned template fields currently describe demonstration declarations. Genealogy is scoped to a passport; shared cross-fleet material associations, standalone qualification and laboratory registers, and database-recursive graph pagination remain open.
 - Phases 4–5 keep logistics and manufacturing in typed-by-category records with revision rows. Historical timelines select effective and recorded cutoffs. CSV accepts a documented, unquoted five-column layout. Dedicated shipment item, custody acknowledgement, preservation plan and inspection-photo relationship models are incomplete.
 - Phase 6 includes printable identity, PDF, CSV and pinned JSON. Handover manifests pin record revisions and listed evidence hashes. ZIP bundles, independent template cloning, and migration of an existing passport to a new template version remain open. NOAK seed records use separate templates and start without accepted evidence.

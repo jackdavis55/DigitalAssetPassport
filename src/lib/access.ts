@@ -1,12 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { auth } from "./auth";
+import { auth, guestEmail, guestIdentity } from "./auth";
 import { db } from "./db";
 import { supplierScope } from "./domain";
 
 export async function identity() {
   const email = (await auth())?.user?.email;
   if (!email) return null;
+  if (email === guestEmail) return guestIdentity();
   return db.user.findUnique({ where: { email }, include: { memberships: { include: { project: true }, orderBy: { project: { code: "asc" } } } } });
 }
 export async function workspace(code?: string) {

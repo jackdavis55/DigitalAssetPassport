@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Fingerprint } from "lucide-react";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
-import { signIn } from "@/lib/auth";
+import { publicDemoEnabled, signIn } from "@/lib/auth";
+import { enterDemo } from "../demo-action";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const { error, next } = await searchParams;
@@ -12,7 +13,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <p className="eyebrow">NORTH GARE SMR · DEMONSTRATION DATA</p>
     <h1>Sign in to the workspace</h1>
     <p>Every asset. Every origin. Every event.</p>
-    {error && <p role="alert">Sign-in failed. Check your credentials and try again.</p>}
+    {error && <p role="alert">{error === "demo" ? "The demo is currently unavailable." : "Sign-in failed. Check your credentials and try again."}</p>}
+    {publicDemoEnabled && <form action={enterDemo.bind(null, destination)}>
+      <button className="primary">Try the demo</button>
+    </form>}
     <form className="stack" action={async form => {
       "use server";
       try {
