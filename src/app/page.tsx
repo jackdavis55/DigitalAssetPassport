@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ClipboardCheck, FileCheck2, Fingerprint, GitBranch, History, PackageSearch, ShieldCheck } from "lucide-react";
 import { Theme } from "@/components/theme";
-import { publicDemoEnabled } from "@/lib/auth";
+import { passwordSignInEnabled, publicDemoEnabled } from "@/lib/auth";
 import { enterDemo } from "./demo-action";
 import styles from "./landing.module.css";
 
@@ -27,7 +27,7 @@ export default function Home() {
         <nav aria-label="Landing page" className={styles.nav}>
           <a href="#process">How it works</a>
           <Theme/>
-          <Link href="/login" className={styles.signIn}>Sign in <ArrowRight size={16} aria-hidden="true"/></Link>
+          {(!publicDemoEnabled || passwordSignInEnabled) && <Link href="/login" className={styles.signIn}>Sign in <ArrowRight size={16} aria-hidden="true"/></Link>}
         </nav>
       </header>
 

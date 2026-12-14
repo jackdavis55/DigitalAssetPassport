@@ -4,8 +4,10 @@ import { z } from "zod";
 import { db } from "./db";
 import { hashPassword, verifyPassword } from "./password";
 
-const demoEnabled = process.env.NODE_ENV !== "production" && process.env.DEMO_AUTH === "true";
-export const publicDemoEnabled = process.env.PUBLIC_DEMO === "true";
+export const passwordSignInEnabled = process.env.NODE_ENV !== "production" && process.env.DEMO_AUTH === "true";
+export const publicDemoEnabled = process.env.PUBLIC_DEMO === undefined
+  ? process.env.VERCEL_ENV === "production"
+  : process.env.PUBLIC_DEMO === "true";
 export const guestEmail = "guest@modulepass.test";
 
 export async function guestIdentity() {
@@ -41,7 +43,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return guest && { id: guest.id, email: guest.email, name: guest.name };
       },
     })] : []),
-    ...(demoEnabled ? [Credentials({
+    ...(passwordSignInEnabled ? [Credentials({
       credentials: { email: {}, password: {} },
       async authorize(input) {
         const parsed = credentials.safeParse(input);

@@ -10,7 +10,7 @@ The deterministic seed creates 16 FOAK components, five FOAK parent modules, and
 
 ### Public demo
 
-Set `PUBLIC_DEMO=true` before building and running the app to enable **Try the demo** on the landing page and on passport sign-in links. Use a dedicated database seeded with the fictional North Gare fixtures and set a deployment-specific `AUTH_SECRET`. Guests receive a read-only session scoped to the North Gare demo projects and can browse passports, timelines and existing records without an account. Seeded file downloads and gallery images require the deployed app to have access to the seeded evidence objects.
+**Try the demo** is enabled by default on Vercel Production deployments that expose Vercel's system environment variables. Set `PUBLIC_DEMO=true` to enable it in another environment, or `PUBLIC_DEMO=false` to disable it. Use a dedicated database seeded with the fictional North Gare fixtures and set a deployment-specific `AUTH_SECRET`. Guests receive a read-only session scoped to the North Gare demo projects and can browse passports, timelines and existing records without an account. Seeded file downloads and gallery images require the deployed app to have access to the seeded evidence objects.
 
 ## Checks
 
