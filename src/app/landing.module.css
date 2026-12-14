@@ -1,0 +1,92 @@
+.page {
+  width: min(100% - 48px, 1200px);
+  min-height: 100svh;
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 12px;
+  color: #0b1220;
+  background: #38bdf8;
+  transform: translateY(-160%);
+}
+
+.skip:focus { transform: none; }
+
+.header,
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-block: 18px;
+}
+
+.header { border-bottom: 1px solid var(--border); }
+.footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.brand, .nav, .actions, .signIn, .primary, .secondary { display: flex; align-items: center; }
+.brand { gap: 10px; font-size: 20px; font-weight: 600; }
+.brand svg, .passport svg, .steps svg, .boundary svg { color: var(--accent); }
+.nav, .actions { gap: 16px; flex-wrap: wrap; }
+.nav { color: var(--muted); }
+.signIn, .primary, .secondary { gap: 8px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 13px; }
+.signIn { color: var(--text); }
+.primary, .secondary { min-height: 44px; font-weight: 600; }
+.primary { background: #38bdf8; border-color: #38bdf8; color: #0b1220; }
+.primary:hover { background: #7dd3fc; color: #0b1220; }
+.secondary:hover, .signIn:hover { border-color: var(--accent); }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.eyebrow { color: var(--accent); font: 11px "IBM Plex Mono", monospace; letter-spacing: .11em; }
+.intro h1 { margin-block: 12px 18px; max-width: 13ch; font-size: clamp(38px, 5vw, 66px); line-height: 1.04; letter-spacing: -.035em; }
+.lede { color: var(--muted); max-width: 51ch; font-size: 17px; line-height: 1.6; }
+.actions { margin-top: 26px; gap: 10px; }
+
+.passport {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.passportHeader { display: flex; gap: 12px; align-items: center; padding: 18px 20px; background: var(--elevated); }
+.passportHeader h2 { margin-top: 4px; font-size: 20px; }
+.passport dl { margin: 0; padding-inline: 20px; }
+.passport dl > div { display: grid; grid-template-columns: 22px 1fr; gap: 4px 12px; padding: 13px 0; border-top: 1px solid var(--border); }
+.passport dl svg { grid-row: span 2; }
+.passport dt { font-weight: 600; }
+.passport dd { grid-column: 2; margin: 0; color: var(--muted); line-height: 1.4; }
+
+.process { scroll-margin-top: 24px; padding-bottom: 32px; }
+.process h2 { font-size: 26px; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.steps li { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.steps h3 { margin-block: 10px 5px; font-size: 16px; }
+.steps p, .boundary p { color: var(--muted); line-height: 1.55; }
+.boundary { display: flex; gap: 14px; padding: 18px 0; margin-bottom: 18px; }
+.boundary h2 { font-size: 16px; margin-bottom: 4px; }
+
+@media (max-width: 850px) {
+  .hero { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .page { width: calc(100% - 32px); }
+  .nav { gap: 8px; }
+  .nav > a:first-child { display: none; }
+  .steps { grid-template-columns: 1fr; }
+  .footer { align-items: flex-start; flex-direction: column; gap: 4px; }
+}

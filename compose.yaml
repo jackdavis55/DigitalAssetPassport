@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: modulepass
+      POSTGRES_PASSWORD: modulepass
+      POSTGRES_DB: modulepass
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - modulepass-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U modulepass"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  modulepass-db:

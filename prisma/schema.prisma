@@ -1,0 +1,245 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  VIEWER
+  SUPPLIER
+  REVIEWER
+  COORDINATOR
+  ADMIN
+  AUDITOR
+}
+enum EvidenceStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  CORRECTION_REQUESTED
+  ACCEPTED
+  SUPERSEDED
+}
+model Project {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  unit String
+  deployment String
+  designLabel String @default("Xe-100 (illustrative)")
+  demo Boolean @default(true)
+  memberships Membership[]
+  suppliers Supplier[]
+  passports Passport[]
+  templates Template[]
+  audit Audit[]
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  name String
+  passwordHash String?
+  memberships Membership[]
+  audit Audit[]
+}
+model Membership {
+  projectId String @db.Uuid
+  userId String @db.Uuid
+  supplierId String? @db.Uuid
+  role Role
+  project Project @relation(fields:[projectId], references:[id])
+  user User @relation(fields:[userId], references:[id])
+  supplier Supplier? @relation(fields:[projectId,supplierId], references:[projectId,id])
+  @@id([projectId,userId])
+}
+model Supplier {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  code String
+  name String
+  project Project @relation(fields:[projectId], references:[id])
+  members Membership[]
+  passports Passport[]
+  @@unique([projectId,id])
+  @@unique([projectId,code])
+}
+model Template {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  type String
+  version Int
+  definition Json
+  project Project @relation(fields:[projectId], references:[id])
+  passports Passport[]
+  @@unique([projectId,id])
+  @@unique([projectId,type,version])
+}
+model Passport {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  supplierId String? @db.Uuid
+  parentId String? @db.Uuid
+  templateId String @db.Uuid
+  equivalentId String? @db.Uuid
+  code String
+  tag String
+  serial String?
+  title String
+  type String
+  stage String
+  referenceRevision String
+  version Int @default(1)
+  manufactureDate DateTime?
+  custodian String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project Project @relation(fields:[projectId], references:[id])
+  supplier Supplier? @relation(fields:[projectId,supplierId], references:[projectId,id])
+  template Template @relation(fields:[projectId,templateId], references:[projectId,id])
+  parent Passport? @relation("Hierarchy",fields:[projectId,parentId], references:[projectId,id])
+  children Passport[] @relation("Hierarchy")
+  equivalent Passport? @relation("Equivalence",fields:[equivalentId], references:[id])
+  equivalents Passport[] @relation("Equivalence")
+  requirements Requirement[]
+  files FileObject[]
+  records Record[]
+  nodes GenealogyNode[]
+  handovers Handover[]
+  @@unique([projectId,id])
+  @@unique([projectId,code])
+  @@unique([projectId,tag])
+  @@index([projectId,stage])
+}
+model Requirement {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  passport Passport @relation(fields:[passportId],references:[id])
+  code String
+  title String
+  mandatory Boolean @default(true)
+  applicability String @default("APPLICABLE")
+  dueAt DateTime?
+  submissions Submission[]
+  @@unique([passportId,code])
+}
+model FileObject {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  passport Passport @relation(fields:[passportId],references:[id])
+  name String
+  mime String
+  sha256 String
+  bytes Int
+  kind String
+  createdAt DateTime @default(now())
+  metadata Json
+  submissions Submission[]
+  revisions Revision[]
+  @@unique([passportId,id])
+}
+model Submission {
+  id String @id @default(uuid()) @db.Uuid
+  requirementId String @db.Uuid
+  requirement Requirement @relation(fields:[requirementId], references:[id])
+  fileId String @db.Uuid
+  file FileObject @relation(fields:[fileId],references:[id])
+  revision Int
+  status EvidenceStatus
+  authorId String @db.Uuid
+  submittedAt DateTime @default(now())
+  decisions Decision[]
+  @@unique([requirementId,revision])
+  @@index([status])
+}
+model Decision {
+  id String @id @default(uuid()) @db.Uuid
+  submissionId String @db.Uuid
+  submission Submission @relation(fields:[submissionId],references:[id])
+  reviewerId String @db.Uuid
+  outcome EvidenceStatus
+  rationale String
+  decidedAt DateTime @default(now())
+}
+model Record {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  passport Passport @relation(fields:[passportId],references:[id])
+  kind String
+  reference String
+  version Int @default(1)
+  revisions Revision[]
+  @@unique([passportId,id])
+  @@unique([passportId,kind,reference])
+}
+model Revision {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  recordId String @db.Uuid
+  record Record @relation(fields:[passportId,recordId],references:[passportId,id])
+  fileId String? @db.Uuid
+  file FileObject? @relation(fields:[passportId,fileId],references:[passportId,id])
+  version Int
+  effectiveAt DateTime?
+  endAt DateTime?
+  recordedAt DateTime @default(now())
+  actorId String @db.Uuid
+  payload Json
+  tombstone Boolean @default(false)
+  @@unique([recordId,version])
+  @@index([passportId,effectiveAt,recordedAt])
+}
+model GenealogyNode {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  passport Passport @relation(fields:[passportId],references:[id])
+  reference String
+  kind String
+  label String
+  incoming GenealogyEdge[] @relation("Target")
+  outgoing GenealogyEdge[] @relation("Source")
+  @@unique([passportId,id])
+  @@unique([passportId,reference])
+}
+model GenealogyEdge {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  fromId String @db.Uuid
+  toId String @db.Uuid
+  from GenealogyNode @relation("Source",fields:[passportId,fromId],references:[passportId,id])
+  to GenealogyNode @relation("Target",fields:[passportId,toId],references:[passportId,id])
+  relation String
+  organisation String
+  status String
+  effectiveAt DateTime
+  sourceRevision String
+  @@unique([passportId,fromId,toId])
+  @@index([passportId,toId])
+}
+model Handover {
+  id String @id @default(uuid()) @db.Uuid
+  passportId String @db.Uuid
+  passport Passport @relation(fields:[passportId],references:[id])
+  version Int
+  generatedAt DateTime @default(now())
+  generatedBy String @db.Uuid
+  manifest Json
+  sha256 String
+  @@unique([passportId,version])
+}
+model Audit {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  project Project @relation(fields:[projectId],references:[id])
+  actorId String @db.Uuid
+  actor User @relation(fields:[actorId],references:[id])
+  entityId String @db.Uuid
+  passportId String? @db.Uuid
+  action String
+  before Json?
+  after Json?
+  correlationId String @default(uuid()) @db.Uuid
+  timestamp DateTime @default(now())
+  @@index([projectId,timestamp])
+  @@index([entityId,timestamp])
+}
