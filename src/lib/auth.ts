@@ -5,27 +5,6 @@ import { db } from "./db";
 import { hashPassword, verifyPassword } from "./password";
 
 export const passwordSignInEnabled = process.env.NODE_ENV !== "production" && process.env.DEMO_AUTH === "true";
-export const publicDemoEnabled = process.env.PUBLIC_DEMO === undefined
-  ? process.env.VERCEL_ENV === "production"
-  : process.env.PUBLIC_DEMO === "true";
-export const guestEmail = "guest@modulepass.test";
-
-export async function guestIdentity() {
-  if (!publicDemoEnabled) return null;
-  const viewer = await db.user.findUnique({
-    where: { email: "viewer@modulepass.test" },
-    include: {
-      memberships: {
-        where: { role: "VIEWER", project: { demo: true, code: { in: ["NG-SMR-FOAK", "NG-SMR-NOAK"] } } },
-        include: { project: true },
-        orderBy: { project: { code: "asc" } },
-      },
-    },
-  });
-  if (!viewer?.memberships.length) return null;
-  return { ...viewer, email: guestEmail, name: "Demo guest", passwordHash: null };
-}
-
 const dummy = hashPassword("unavailable", "modulepass-signin");
 const credentials = z.object({ email: z.email(), password: z.string().min(1).max(128) });
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -34,15 +13,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login" },
   session: { strategy: "jwt", maxAge: 8 * 3600 },
   providers: [
-    ...(publicDemoEnabled ? [Credentials({
-      id: "demo-guest",
-      name: "Demo guest",
-      credentials: {},
-      async authorize() {
-        const guest = await guestIdentity();
-        return guest && { id: guest.id, email: guest.email, name: guest.name };
-      },
-    })] : []),
     ...(passwordSignInEnabled ? [Credentials({
       credentials: { email: {}, password: {} },
       async authorize(input) {

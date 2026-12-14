@@ -18,7 +18,7 @@ export default async function Passports({searchParams}:{searchParams:Promise<Rec
   const visible=rows.slice((page-1)*perPage,page*perPage);
   const href=(changes:Record<string,string>)=>"/passports?"+new URLSearchParams({...Object.fromEntries(Object.entries(query).filter((entry):entry is [string,string]=>typeof entry[1]==="string")),project:code,...changes});
   const counts=(asset:typeof visible[number])=>{const item=coverage(asset.requirements);return item.required?`${item.accepted}/${item.required}`:"N/A";};
-  return <Shell code={code} user={user.name} projects={user.memberships.map(item=>item.project)} current="passports">
+  return <Shell code={code} user={user} projects={user.memberships.map(item=>item.project)} current="passports">
     <Crumb project={code} section="Passports"/>
     <div className="heading"><div><p className="eyebrow"><span className="inline-icon"><Fingerprint size={14}/> Asset identity register</span></p><h1>Digital asset passports</h1><p>Find an asset by passport number, tag, serial or supplier.</p></div><div className="row"><Link className="button" href={href({view:"cards"})}><LayoutGrid size={15}/> Cards</Link><Link className="button" href={href({view:"table"})}><List size={15}/> Table</Link>{membership.role==="ADMIN"&&<Link className="button primary" href={"/templates?project="+code}>Register asset</Link>}</div></div>
     <form className="panel filters">

@@ -25,7 +25,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{pr
     ["Unresolved issues",String(issues.length),"Open administrative exceptions","issues",ShieldCheck],
     ["Ready for review",String(ready),"Administrative handover candidates","handover",ClipboardCheck],
   ] as const;
-  return <Shell code={code} user={user.name} projects={user.memberships.map(item=>item.project)} current="dashboard">
+  return <Shell code={code} user={user} projects={user.memberships.map(item=>item.project)} current="dashboard">
     <Crumb project={code} section="Overview"/><div className="heading"><div><p className="eyebrow">{code} · {membership.project.unit}</p><h1>Project overview</h1><p>Every asset. Every origin. Every event.</p></div><Link className="button primary" href={"/passports?project="+code}>Browse passports</Link></div>
     <div className="grid metrics">{metrics.map(([title,value,description,path,Icon])=><Link key={title} className="panel metric" href={"/"+path.split("&")[0]+"?project="+code+(path.includes("&")?"&"+path.split("&")[1]:"")}><div className="heading"><span>{title}</span><Icon size={18}/></div><strong>{value}</strong><small>{description}</small></Link>)}</div>
     <div className="grid pair"><section className="panel stack"><h2>Recorded lifecycle stages</h2>{buckets.map(([key,count])=><Link className="stack" key={key} href={"/passports?project="+code+"&stage="+key}><div className="heading"><span>{label(key)}</span><span className="mono">{count}</span></div><div className="progress-track"><div style={{width:count/assets.length*100+"%"}}/></div></Link>)}</section>

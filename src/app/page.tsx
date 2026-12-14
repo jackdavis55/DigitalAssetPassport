@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ClipboardCheck, FileCheck2, Fingerprint, GitBranch, History, PackageSearch, ShieldCheck } from "lucide-react";
 import { Theme } from "@/components/theme";
-import { passwordSignInEnabled, publicDemoEnabled } from "@/lib/auth";
-import { enterDemo } from "./demo-action";
+import { passwordSignInEnabled } from "@/lib/auth";
+import { publicDemoEnabled } from "@/lib/public-demo";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
@@ -38,9 +38,9 @@ export default function Home() {
             <h1 id="landing-title">An evidence history for every asset</h1>
             <p className={styles.lede}>AssetPassport connects a physical asset’s identity to its origins, records and review decisions. Follow the evidence from supplier submission through delivery, storage and handover.</p>
             <div className={styles.actions}>
-              {publicDemoEnabled ? <form action={enterDemo.bind(null, "/dashboard")}>
-                <button className={styles.primary}>Try the demo <ArrowRight size={18} aria-hidden="true"/></button>
-              </form> : <Link href="/login" className={styles.primary}>Sign in to the demo <ArrowRight size={18} aria-hidden="true"/></Link>}
+              <Link href={publicDemoEnabled ? "/dashboard" : "/login"} className={styles.primary}>
+                {publicDemoEnabled ? "Try the demo" : "Sign in to the demo"} <ArrowRight size={18} aria-hidden="true"/>
+              </Link>
               <a href="#process" className={styles.secondary}>See how it works <ArrowDown size={16} aria-hidden="true"/></a>
             </div>
           </div>

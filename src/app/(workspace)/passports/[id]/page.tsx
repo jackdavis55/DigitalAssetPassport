@@ -69,7 +69,7 @@ export default async function Passport({params,searchParams}:{params:Promise<{id
   const [nodes,edges]=tab==="provenance"?await Promise.all([db.genealogyNode.findMany({where:{passportId:id},orderBy:{kind:"desc"}}),db.genealogyEdge.findMany({where:{passportId:id}})]):[[],[]];
   const recordFiles=asset.requirements.flatMap(item=>item.submissions.map(submission=>submission.file));
   const chosen=actual.filter(item=>(!query.category||item.kind===query.category)&&(!query.q||[item.reference,item.kind,item.payload.title,item.payload.organisation].some(value=>typeof value==="string"&&value.toLowerCase().includes(query.q!.toLowerCase()))));
-  return <Shell code={code} user={user.name} projects={user.memberships.map(item=>item.project)} current="passports">
+  return <Shell code={code} user={user} projects={user.memberships.map(item=>item.project)} current="passports">
     <Crumb project={code} section="Passports" detail={asset.code}/>
     <div className="heading"><div className="cover-title"><div className="eyebrow inline-icon"><Fingerprint size={15}/> DIGITAL ASSET PASSPORT <span> / </span> {asset.code}</div><h1 className="asset-title">{asset.title}</h1><p>{membership.project.name} · <span className="mono">{membership.project.unit}</span> · Reference revision <span className="mono">{asset.referenceRevision}</span></p></div><div className="row"><Link className="button" href={base+"/label"}><QrCode size={16}/> QR label</Link><Link className="button primary" href={base+"?tab=handover"}><ArrowDownToLine size={16}/> Exports</Link></div></div>
     <nav className="tabs" aria-label="Passport sections">{tabs.map(item=><Link key={item} aria-current={tab===item?"page":undefined} href={base+"?tab="+item}>{tabName(item)}</Link>)}</nav>

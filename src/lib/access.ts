@@ -1,14 +1,36 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { auth, guestEmail, guestIdentity } from "./auth";
+import { connection } from "next/server";
+import { auth, passwordSignInEnabled } from "./auth";
+import { publicDemoEnabled } from "./public-demo";
 import { db } from "./db";
 import { supplierScope } from "./domain";
 
+async function guestIdentity() {
+  await connection();
+  const viewer = await db.user.findUnique({
+    where: { email: "viewer@modulepass.test" },
+    include: {
+      memberships: {
+        where: { role: "VIEWER", project: { demo: true, code: { in: ["NG-SMR-FOAK", "NG-SMR-NOAK"] } } },
+        include: { project: true },
+        orderBy: { project: { code: "asc" } },
+      },
+    },
+  });
+  if (!viewer?.memberships.length) return null;
+  return { ...viewer, name: "Demo guest", passwordHash: null, isGuest: true };
+}
+
 export async function identity() {
+  if (publicDemoEnabled && !passwordSignInEnabled) return guestIdentity();
   const email = (await auth())?.user?.email;
-  if (!email) return null;
-  if (email === guestEmail) return guestIdentity();
-  return db.user.findUnique({ where: { email }, include: { memberships: { include: { project: true }, orderBy: { project: { code: "asc" } } } } });
+  if (!email) return publicDemoEnabled ? guestIdentity() : null;
+  const user = await db.user.findUnique({
+    where: { email },
+    include: { memberships: { include: { project: true }, orderBy: { project: { code: "asc" } } } },
+  });
+  return user && { ...user, isGuest: false };
 }
 export async function workspace(code?: string) {
   const user = await identity();

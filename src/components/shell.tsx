@@ -13,7 +13,7 @@ const navigation = [
   ["Admin", [["Suppliers","suppliers",Factory],["Templates","templates",Boxes],["Users","users",Users],["Audit","audit",History]]],
 ] as const;
 
-export function Shell({ children, code, projects, user, current }: { children: React.ReactNode; code: string; projects: {code:string;unit:string}[]; user:string; current:string }) {
+export function Shell({ children, code, projects, user, current }: { children: React.ReactNode; code: string; projects: {code:string;unit:string}[]; user:{name:string;isGuest:boolean}; current:string }) {
   return <div className="workspace">
     <input id="collapse" className="nav-toggle" type="checkbox" aria-label="Collapse navigation" />
     <aside className="sidebar">
@@ -26,7 +26,7 @@ export function Shell({ children, code, projects, user, current }: { children: R
         <details className="project-select"><summary>{code} <ChevronRight size={13}/></summary><div className="popover">{projects.map(project=><Link key={project.code} href={"/dashboard?project="+project.code}>{project.code} · {project.unit}</Link>)}</div></details>
         <form className="global-search" action="/passports"><input name="project" type="hidden" value={code}/><Search size={16}/><input aria-label="Global passport search" name="q" placeholder="Search passports, tags or serials"/></form>
         <span className="demo-badge">DEMONSTRATION DATA</span><Theme/>
-        <details className="project-select"><summary className="avatar" aria-label="User menu">{user.split(" ").map(part=>part[0]).slice(0,2).join("")}</summary><div className="popover right"><span>{user}</span><form action={async()=>{"use server";await signOut({redirectTo:"/login"});}}><button>Sign out</button></form></div></details>
+        <details className="project-select"><summary className="avatar" aria-label="User menu">{user.name.split(" ").map(part=>part[0]).slice(0,2).join("")}</summary><div className="popover right"><span>{user.name}</span>{user.isGuest ? <Link href="/">Back to home</Link> : <form action={async()=>{"use server";await signOut({redirectTo:"/login"});}}><button>Sign out</button></form>}</div></details>
       </header>
       <main id="content" className="content">{children}<footer>Demo clock <span className="mono">{demoDate} UTC</span> <span>·</span> Administrative evidence management</footer></main>
     </div>
